@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyclistic Bike-Share Case Study — Dylan Moses</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #1a1a1a; max-width: 860px; margin: 0 auto; padding: 24px; }
+  a { color: #1f4e79; }
+  h1 { font-size: 1.9em; line-height: 1.25; }
+  h2 { font-size: 1.35em; margin-top: 2em; border-bottom: 1px solid #ddd; padding-bottom: 6px; }
+  h3 { font-size: 1.1em; margin-top: 1.5em; }
+  img { max-width: 100%; height: auto; display: block; margin: 16px 0; border: 1px solid #e0e0e0; }
+  .back { display: block; margin-bottom: 20px; }
+  .subtitle { color: #555; font-size: 1.05em; }
+  figure { margin: 24px 0; }
+  figcaption { color: #555; font-size: 0.95em; margin-top: 8px; }
+  ol, ul { padding-left: 24px; }
+  li { margin-bottom: 8px; }
+  .note { background: #f5f5f5; border-left: 4px solid #1f4e79; padding: 12px 16px; margin: 16px 0; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">&larr; Back to home</a>
+
+<h1>Cyclistic Bike-Share: How Do Annual Members and Casual Riders Use the Bikes Differently?</h1>
+<p class="subtitle">Google Data Analytics Capstone &middot; Case Study 1 (Track A) &middot; Completed November 2026. Cyclistic is a fictional Chicago bike-share company in a simulation &mdash; not employment.</p>
+
+<h2>Business task</h2>
+<p>Lily Moreno, Cyclistic&rsquo;s Director of Marketing, wants to turn casual riders into annual members. The finance team found that annual members are much more profitable than casual riders, so she asked me to find out how the two groups actually use the bikes differently &mdash; and use that to build marketing that converts casual riders into members.</p>
+<p><strong>Assigned question:</strong> How do annual members and casual riders use Cyclistic bikes differently?</p>
+
+<h2>Data sources</h2>
+<p>Divvy trip data for Q1 2019 and Q1 2020 &mdash; public trip data (via Motivate International), from the Divvy trip data index. 2019 Q1: 365,069 trips. 2020 Q1: 426,887 trips. <strong>Total: 791,956 trips</strong>, all counts verified in PostgreSQL.</p>
+<p>The data covers January&ndash;March only (Q1 of each year), so the findings describe winter and early-spring riding. The two files use different column names, so standardizing them was part of the cleaning.</p>
+
+<h2>Cleaning and manipulation</h2>
+<ul>
+  <li>Standardized both files into one table (<code>trips_combined</code>, 791,956 rows): renamed columns to match, cast trip_id to text as ride_id, mapped 2019 <code>usertype</code> values Subscriber &rarr; member and Customer &rarr; casual, computed <code>ride_length</code> in seconds, and added <code>day_of_week</code>.</li>
+  <li><strong>2019 tripduration fix:</strong> some values were written with thousands-separator commas (e.g. &lsquo;1,783.0&rsquo;), which failed to load as numbers. Loaded the column as text, stripped commas with REPLACE, and converted back to numeric.</li>
+  <li><strong>Quality check on ride_length:</strong> minimum &minus;552 seconds; maximum 10,628,400 seconds (about 123 days); 210 rides at or below 0 seconds; 482 rides over a day (86,400 seconds).</li>
+  <li>Created <code>trips_clean</code>, keeping only rides with ride_length &gt; 0 and &le; 86,400 seconds: <strong>791,264 rows</strong> (692 junk rides removed &mdash; 187 member, 505 casual).</li>
+  <li>Small gaps left as-is: 2020 has exactly 1 row missing end station name/id and coordinates; 2019 has missing gender (19,711 rows) and birthyear (18,023 rows). Those fields were not used in the analysis.</li>
+  <li><strong>Effect of cleaning:</strong> the casual average ride length fell from 84.8 minutes (junk-inflated) to 36.5 minutes; the member average fell from 13.3 to 11.4 minutes.</li>
+</ul>
+
+<h2>Analysis summary</h2>
+
+<h3>Who rides, and for how long</h3>
+<p>Members took 720,126 rides (91% of all rides), averaging 11.4 minutes. Casual riders took 71,138 rides (9%), averaging 36.5 minutes &mdash; about 3 times longer per ride than members.</p>
+
+<h3>Day of week: casual riders cluster on weekends</h3>
+<figure>
+  <img src="cyclistic-weekday.png" alt="Bar chart of rides by day of week for members and casual riders">
+  <figcaption>Casual riders cluster on weekends: Sunday 18,578 and Saturday 13,416 &mdash; about 45% of all casual rides happen on the weekend. Members ride on weekdays: Tuesday is the top day (127,946), with weekends around 60,000 each.</figcaption>
+</figure>
+
+<h3>Hour of day: members commute, casual riders ride midday</h3>
+<figure>
+  <img src="cyclistic-hour.png" alt="Line chart of rides by hour of day for members and casual riders">
+  <figcaption>Members peak at commute hours: 8 AM (78,695 rides) and 5 PM (95,843 &mdash; the single busiest hour in the whole dataset). Casual riders have no morning peak: they build through the morning and peak midday to afternoon, with the top hour at 3 PM (7,955). Around 2 PM, casual riders are about 20% of all rides, vs about 2.5% at 8 AM.</figcaption>
+</figure>
+
+<h3>Where casual rides start: all lakefront and tourist spots</h3>
+<figure>
+  <img src="cyclistic-stations.png" alt="Horizontal bar chart of the top casual start stations">
+  <figcaption>The top 10 casual start stations account for 16,559 rides &mdash; about 23% of all casual rides. Every one of them is a lakefront or tourist spot: Streeter Dr &amp; Grand Ave (2,741), Lake Shore Dr &amp; Monroe St (2,727), Shedd Aquarium (1,831), Millennium Park (1,403), Michigan Ave &amp; Oak St (1,017), Michigan Ave &amp; Washington St (835), Dusable Harbor (829), Adler Planetarium (826), and Theater on the Lake (794). HQ QR (3,556) is listed first in the raw results but is almost certainly a system/test station, not a real dock, so it is excluded here.</figcaption>
+</figure>
+
+<h3>Month: casual riding is seasonal, and March 2020 diverges</h3>
+<figure>
+  <img src="cyclistic-month.png" alt="Line chart of rides by month, January to March 2019 and 2020, for members and casual riders">
+  <figcaption>Casual riding surges every March: March 2019 had 15,877 casual rides vs 4,591 in January and 2,627 in February; March 2020 had 27,525 &mdash; the biggest casual month in the data. March 2020 is the COVID fingerprint in the data: casual rides rose about 73% vs March 2019 while member rides fell about 23% (115,566 vs 149,659). Commuters stopped commuting; people still got out on bikes for fun. Casual riders were about 19% of all rides that month, vs about 10% the March before.</figcaption>
+</figure>
+
+<h2>Key findings</h2>
+<ol>
+  <li>Casual riders ride for leisure, members ride to commute &mdash; different trip length (36.5 vs 11.4 minutes), different days (weekends vs weekdays), different hours (midday vs 8 AM / 5 PM).</li>
+  <li>Casual riding concentrates in a few places and times: 23% of casual rides start at 10 lakefront/tourist stations, and around 2 PM about 20% of all rides are casual.</li>
+  <li>Casual riding is seasonal and growing: March is the surge month, and March 2020 casual ridership was up 73% year over year even as member commuting fell.</li>
+</ol>
+
+<h2>Top 3 recommendations</h2>
+<ol>
+  <li><strong>Put the conversion marketing where casual riders actually are, when they&rsquo;re there:</strong> lakefront stations (Streeter Dr &amp; Grand Ave, Lake Shore Dr &amp; Monroe St, Shedd Aquarium, Millennium Park, Michigan Ave) in spring from March onward, midday to afternoon (11 AM&ndash;5 PM). That is when casual ridership peaks and when casual riders are the biggest share of who&rsquo;s on a bike.</li>
+  <li><strong>Sell day and weekend passes alongside annual memberships.</strong> Many casual riders are tourists who will never buy an annual membership &mdash; a cheaper short pass captures them instead, and for local leisure riders it is a first step toward membership.</li>
+  <li><strong>Pitch the ride, not the commute, to weekend riders.</strong> About 45% of casual rides happen on Saturday and Sunday, and casual rides last about 3 times longer than member rides. Marketing aimed at casual riders should sell the lakefront ride experience, not getting to work.</li>
+</ol>
+
+<p><strong>Skills:</strong> SQL, PostgreSQL, data cleaning, data validation, data visualization, stakeholder communication.</p>
+
+<div class="note">
+<strong>Tools / Data / Steps:</strong> Tools: SQL in Platypus with a local PostgreSQL 18 database. Data: Divvy Q1 2019 and Q1 2020 trip data (791,956 trips). Steps: standardize two differently-shaped files into one table; validate ride lengths and remove 692 junk rides; compare the two rider groups by ride length, day of week, hour of day, start station, and month; present the findings with charts and recommendations.
+</div>
+
+</body>
+</html>

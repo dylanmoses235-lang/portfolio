@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bellabeat Smart Device Usage — Dylan Moses</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #1a1a1a; max-width: 860px; margin: 0 auto; padding: 24px; }
+  a { color: #1f4e79; }
+  h1 { font-size: 1.9em; line-height: 1.25; }
+  h2 { font-size: 1.35em; margin-top: 2em; border-bottom: 1px solid #ddd; padding-bottom: 6px; }
+  h3 { font-size: 1.1em; margin-top: 1.5em; }
+  img { max-width: 100%; height: auto; display: block; margin: 16px 0; border: 1px solid #e0e0e0; }
+  .back { display: block; margin-bottom: 20px; }
+  .subtitle { color: #555; font-size: 1.05em; }
+  figure { margin: 24px 0; }
+  figcaption { color: #555; font-size: 0.95em; margin-top: 8px; }
+  ol, ul { padding-left: 24px; }
+  li { margin-bottom: 8px; }
+  .note { background: #f5f5f5; border-left: 4px solid #1f4e79; padding: 12px 16px; margin: 16px 0; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">&larr; Back to home</a>
+
+<h1>Bellabeat: How Do People Actually Use Their Smart Devices?</h1>
+<p class="subtitle">Google Data Analytics Capstone &middot; Case Study 2 (Track A) &middot; Completed November 2026. Bellabeat is a real company; this case study uses its public case packet and public Fitbit tracker data.</p>
+
+<h2>Business task</h2>
+<p>Ur&scaron;ka Sr&scaron;en, Bellabeat&rsquo;s cofounder and Chief Creative Officer, asked the marketing analytics team to analyze smart device usage data and find trends in how people use their smart devices &mdash; then pick one Bellabeat product and apply those insights to it, with high-level recommendations for Bellabeat&rsquo;s marketing strategy.</p>
+<p><strong>Assigned questions:</strong> What are some trends in smart device usage? How could these trends apply to Bellabeat customers? How could these trends help influence Bellabeat&rsquo;s marketing strategy?</p>
+<p><strong>Product chosen: Leaf</strong> &mdash; Bellabeat&rsquo;s smart jewelry health tracker. It measures activity, sleep, and stress, and it is the product the data matches best: the files track steps, active minutes, and sleep, which is exactly what Leaf tracks.</p>
+
+<h2>Data sources</h2>
+<p>FitBit Fitness Tracker Data &mdash; public data from a distributed survey via Amazon Mechanical Turk, March 12&ndash;May 12, 2016. Originally published on Zenodo (DOI 10.5281/zenodo.53894, CC-BY-4.0, Furberg, Brinton, Keating, Ortiz &mdash; RTI International); the copy used here came from Kaggle (CC0, via Mobius). 29 CSVs in two folders. The analysis uses the April&ndash;May 2016 export only &mdash; the pair the packet&rsquo;s starter script uses: <code>dailyActivity_merged.csv</code> (940 rows, 33 distinct users, 31 days) and <code>sleepDay_merged.csv</code> (413 rows, 24 distinct users).</p>
+<p>The packet says 30 users &mdash; the files say otherwise. The April&ndash;May daily file has 33 distinct user IDs, and the March&ndash;April daily file has 35. The &ldquo;30 users&rdquo; figure is the survey&rsquo;s eligible count, not what&rsquo;s in the data. Heart rate data (only 14 users have it) and weight logs (11 users) were not used; the daily and sleep files answer the business questions on their own.</p>
+
+<h2>Cleaning and manipulation</h2>
+<ul>
+  <li>Loaded both files into PostgreSQL via Platypus (COPY). All counts verified in PostgreSQL.</li>
+  <li><strong>Dates loaded as text first:</strong> the files use M/D/YYYY format, which COPY won&rsquo;t parse straight into a date column. Converted with <code>TO_DATE(ActivityDate, 'MM/DD/YYYY')</code> and <code>TO_TIMESTAMP(SleepDay, 'MM/DD/YYYY HH12:MI:SS AM')</code>.</li>
+  <li><strong>Duplicates:</strong> <code>daily_activity</code> has no duplicate (user, date) pairs. <code>sleep_day</code> has 3 exact duplicate (Id, SleepDay) pairs &mdash; user 4388161847 on 5/5/2016, 8378563200 on 4/25/2016, 4702921684 on 5/7/2016 &mdash; each pair identical on every column, so one copy of each was dropped.</li>
+  <li>Created clean tables with real date columns, keeping the raw tables untouched: <code>daily_activity_clean</code> (940 rows) and <code>sleep_day_clean</code> (410 rows). Date ranges verified: both tables cover Apr 12&ndash;May 12, 2016 (31 days).</li>
+  <li><strong>Limitations:</strong> sleep data exists for only 24 of the 33 users; the sleep date doesn&rsquo;t pin down exactly which night a record belongs to, so the steps-vs-sleep comparison is approximate; the sample is small (33 people) and the window is one spring month in 2016 &mdash; the findings describe these users, not all smart device users.</li>
+</ul>
+
+<h2>Analysis summary</h2>
+
+<h3>How consistently people use the tracker</h3>
+<p>Users logged an average of 28.5 out of 31 days. The most consistent user logged all 31 days; the least logged 4. People wear these devices almost every day. The story isn&rsquo;t abandonment &mdash; it&rsquo;s what they do while wearing them.</p>
+
+<h3>Headline daily activity: mostly sedentary</h3>
+<p>The average day is 7,638 steps, 2,304 calories, and 5.49 km &mdash; and 991.2 sedentary minutes, about 16.5 hours a day sitting, against only 21.2 very active minutes, 13.6 fairly active minutes, and 192.8 lightly active minutes.</p>
+<figure>
+  <img src="bellabeat-activity.png" alt="Horizontal bar chart of average minutes per day by activity level">
+  <figcaption>The average day is dominated by sedentary time: 991.2 minutes sitting, vs 192.8 lightly active, 21.2 very active, and 13.6 fairly active minutes.</figcaption>
+</figure>
+
+<h3>Day of week: flat, with Saturday on top</h3>
+<figure>
+  <img src="bellabeat-weekday.png" alt="Bar chart of average steps by day of week with a 10,000-step goal line">
+  <figcaption>Saturday is the most active day (8,153 steps), Sunday the least (6,933). Monday 7,781; Tuesday 8,125; Wednesday 7,559; Thursday 7,406; Friday 7,448. The spread is small &mdash; about 1,200 steps between the best and worst day &mdash; and no day reaches the 10,000-step goal on average. Logging rates are even across days (about 89&ndash;95% of users log on any given day), so the comparison is fair.</figcaption>
+</figure>
+
+<h3>The 10,000-step goal is missed two days in three</h3>
+<figure>
+  <img src="bellabeat-goal.png" alt="Stacked bar showing the share of days hitting the 10,000-step goal">
+  <figcaption>The 10,000-step goal was hit on only 303 of 940 days &mdash; 32.2%. The average day falls about 2,400 steps short of the goal.</figcaption>
+</figure>
+
+<h3>Sleep is the strong suit</h3>
+<figure>
+  <img src="bellabeat-sleep.png" alt="Bar chart of average minutes asleep vs minutes in bed">
+  <figcaption>Average sleep: 419.2 minutes asleep (about 7.0 hours) of 458.5 minutes in bed (about 7.6 hours) &mdash; roughly 39 minutes awake in bed, for 91.6% sleep efficiency. That&rsquo;s solid sleep, right around the recommended 7 hours. But only 24 of the 33 users log sleep at all.</figcaption>
+</figure>
+
+<h3>Steps vs sleep: no payoff in this data</h3>
+<p>Correlation between a day&rsquo;s steps and that night&rsquo;s sleep: r = &minus;0.190 &mdash; weak and negative. More active days go with slightly less sleep that night, not more. It&rsquo;s weak, so no big claim &mdash; but there is no evidence in this data that being more active buys you more sleep, and the sleep date&rsquo;s exact night is ambiguous, so this is a note, not a headline.</p>
+
+<h2>Key findings</h2>
+<ol>
+  <li>Users wear the tracker almost every day (28.5 of 31 days) but sit most of the day &mdash; 16.5 sedentary hours, 7,638 steps, and the 10,000-step goal hit only a third of days.</li>
+  <li>Sleep is the strong suit &mdash; about 7 hours a night at 91.6% efficiency &mdash; but only 24 of 33 users log sleep at all.</li>
+  <li>Activity is steady across the week (Saturday top, Sunday bottom, small spread), and more steps don&rsquo;t buy more sleep in this data (r = &minus;0.19).</li>
+</ol>
+
+<h2>Top 3 recommendations</h2>
+<ol>
+  <li><strong>Target sedentary time with Leaf&rsquo;s reminders &mdash; the 16.5-hour sitting day is the biggest gap in the data.</strong> Users already wear Leaf daily, so the opportunity isn&rsquo;t getting it on their wrist, it&rsquo;s what it does while it&rsquo;s there. Market Leaf as the nudge that breaks up long sitting stretches, not just a step counter &mdash; gentle move reminders through the day, aimed at the hours people actually sit.</li>
+  <li><strong>Lead with sleep, and push overnight wear.</strong> About 7 hours at 91.6% efficiency is a genuine win to highlight, and Leaf is small and light enough to wear 24/7, including overnight &mdash; unlike bulkier trackers. Nine of the 33 users don&rsquo;t log sleep at all, so there&rsquo;s a clear audience for &ldquo;wear it to bed&rdquo; messaging and sleep insights in the app.</li>
+  <li><strong>Replace the pass/fail 10,000-step goal with staged goals in the app.</strong> The average day is 7,638 steps and the goal is hit only 32.2% of days &mdash; a target most days miss is a target people stop chasing. Start users near their own average, build up in stages, and run weekend challenges off Saturday, the most active day of the week.</li>
+</ol>
+
+<p><strong>Skills:</strong> SQL, PostgreSQL, data cleaning, data validation, data visualization, stakeholder communication.</p>
+
+<div class="note">
+<strong>Tools / Data / Steps:</strong> Tools: SQL in Platypus with a local PostgreSQL 18 database. Data: FitBit Fitness Tracker Data, April&ndash;May 2016 export (940 daily activity rows, 33 users; 410 sleep rows after cleaning, 24 users). Steps: load two CSVs into PostgreSQL; convert text dates; remove 3 exact duplicate sleep rows; compare activity and sleep by user, day of week, and goal attainment; present the findings with charts and recommendations for the Leaf.
+</div>
+
+</body>
+</html>

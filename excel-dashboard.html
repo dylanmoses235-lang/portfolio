@@ -63,16 +63,45 @@ footer.site{padding:26px 0 34px;color:var(--muted);font-size:14px;border-top:1px
 <section class="project">
 <div class="card">
 <h3>Excel Charts &amp; Dashboards</h3>
+<p>Which months, products, and people drive a small company's sales?</p>
 <p>Coursera Guided Project · Completed October 2026.</p>
-<p>Cleaned and analyzed a sample company sales dataset in Microsoft Excel, creating views with data subsets to analyze profits by month, salesperson, product category, and city.</p>
-<p>Created line graphs, bar charts, and pie charts to display conclusions, then compiled them into an interactive dashboard.</p>
-<p>What I did: I cleaned a sample company's sales data in Microsoft Excel and built a dashboard from it.</p>
-<p>Why it matters: It turns a raw table of orders into answers a manager can actually use — which months, products, and salespeople are driving revenue, and where the business is strongest.</p>
-<p>Tools / Data / Steps: Tools: Microsoft Excel (pivot tables, PivotCharts, formulas). Data: 122 rows of sales records covering 12 months, 4 cities, 4 product categories, and 7 salespeople. Steps: clean and check the raw data; build pivot tables for month, salesperson, product, category, and city; chart each view; combine the four charts and the product table into one dashboard.</p>
-<h4>Key findings:</h4>
-<p>Total revenue $17,988.66 across 8,325 units sold. Best month: June ($2,308.75); slowest: February ($926.05). Top salesperson: Marc Williams ($4,896.13). Cookies were the biggest category at 43.5% of units sold, and Boston was the strongest city at 40.3% of revenue.</p>
-<p>Skills: Microsoft Excel, data cleaning, data visualization, dashboards.</p>
+<h4>Business task</h4>
+<p>A sample company had a year of sales sitting in a spreadsheet and no clear picture of it. The job was to turn the raw table into answers a manager can actually use: which months are strongest, which products and categories sell, which salespeople bring in the most, and which cities the business is strongest in — then put it all in one interactive dashboard.</p>
+<p><b>Assigned question:</b> Which months, products, salespeople, and cities drive revenue?</p>
+<h4>Data sources</h4>
+<p>A sample company's 2020 sales data: 122 rows, 10 columns — OrderDate, Month, Region, City, Category, Product, Quantity, UnitPrice, TotalPrice, and Salesperson. One full year, January 1 to December 30, 2020: 4 cities (Boston, New York, Los Angeles, San Diego) in 2 regions (East, West), 4 product categories (Bars, Cookies, Crackers, Snacks), 9 products, and 7 salespeople. The starter file was the guided project's sales workbook.</p>
+<h4>Cleaning and manipulation</h4>
+<ul>
+<li>Checked the raw data before building anything: 122 rows, no blank cells, no duplicate rows, and TotalPrice matched Quantity × UnitPrice on every row — nothing needed fixing, so I built straight from it.</li>
+<li>Built a pivot table for each view: sales by month, by salesperson, by category, and by city, plus a product table of units sold.</li>
+<li>Charted each view — a line chart for months, a bar chart for salespeople, pie charts for category and city — and combined the four charts and the product table into one dashboard.</li>
+</ul>
+<h4>Analysis summary</h4>
 <figure class="thumb"><img src="excel-dashboard.png" alt="Excel dashboard — sales by month, category, salesperson, and city"></figure>
+<p><b>Sales by month: June peaks, February dips</b></p>
+<p>Total revenue for the year was $17,988.66 across 8,325 units, on 122 orders — an average order of $147.45. June was the best month at $2,308.75; February was the slowest at $926.05 — June brought in about two and a half times February. The rest of the year stayed between about $1,050 and $1,750 a month, with October second at $1,755.57.</p>
+<p><b>Sales by salesperson: one clear leader</b></p>
+<p>Marc Williams brought in $4,896.13 — 27.2% of all revenue, more than the bottom two salespeople combined (David Garcia $1,837.49 and Eric Jones $1,893.26). Emily Moore was second at $3,152.11. The top two salespeople together brought in 44.7% of the year's revenue.</p>
+<p><b>Sales by category: Cookies and Bars are the business — but the pie hides a detail</b></p>
+<p>Cookies were 43.5% of units sold (3,623 of 8,325) and Bars were 38.4% (3,199) — together, more than four in five units. But the pie chart is by units, and by revenue the picture shifts a little: Cookies were 46.7% of revenue ($8,395.78), Bars 32.0% ($5,748.53), Crackers 13.9% ($2,502.33), and Snacks 7.5% ($1,342.02). Crackers outsold Snacks on revenue even though Snacks moved more units — Whole Wheat crackers sell at $3.49 a unit, the highest price in the data.</p>
+<p><b>Sales by city: Boston and New York are two-thirds of the business</b></p>
+<p>Boston was the strongest city at 40.3% of revenue ($7,242.78), followed by New York at 27.1% ($4,873.91), Los Angeles at 21.0% ($3,775.39), and San Diego at 11.7% ($2,096.58). The East (Boston + New York) brought in 67.4% of revenue on 76 of the 122 orders; the West brought in 32.6%.</p>
+<p><b>What sold: Carrot leads by a long way</b></p>
+<p>Carrot was the single biggest product at 2,456 units — 29.5% of everything sold. Oatmeal Raisin (1,281), Arrowroot (1,220), and Chocolate Chip (1,122) followed. At the other end, Banana (30 units) and Pretzels (27 units) barely moved.</p>
+<h4>Key findings</h4>
+<ol>
+<li>Two categories are the business: Cookies and Bars together were 81.9% of units sold and 78.6% of revenue — and Cookies alone were nearly half the revenue.</li>
+<li>The business is concentrated: Boston and New York brought in 67.4% of revenue, and Marc Williams alone brought in 27.2% — more than the bottom two salespeople combined.</li>
+<li>Sales swing with the seasons: June ($2,308.75) brought in about two and a half times February ($926.05), and the year totalled $17,988.66 on 8,325 units.</li>
+</ol>
+<h4>Top 3 recommendations</h4>
+<ol>
+<li><b>Protect the Cookies and Bars core.</b> They are four in five units and nearly four in five dollars — keep them stocked, and put the promotional effort there first.</li>
+<li><b>Put the effort behind Boston and New York, and learn from Marc Williams.</b> Two cities are two-thirds of revenue, and one salesperson is more than a quarter of it — find out what he does differently and share it with the rest of the team.</li>
+<li><b>Plan around the seasonal swing.</b> June is the peak and February the trough — stock up and promote ahead of June, and use the slow February to reset rather than chasing sales that aren't there.</li>
+</ol>
+<p>Skills: Microsoft Excel, data cleaning, data visualization, dashboards.</p>
+<p>Tools / Data / Steps: Tools: Microsoft Excel (pivot tables, PivotCharts, formulas). Data: 122 rows of sales records covering 12 months, 4 cities, 4 product categories, and 7 salespeople. Steps: clean and check the raw data; build pivot tables for month, salesperson, product, category, and city; chart each view; combine the four charts and the product table into one dashboard.</p>
 </div>
 </section>
 </div>

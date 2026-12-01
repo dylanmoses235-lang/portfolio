@@ -63,26 +63,53 @@ footer.site{padding:26px 0 34px;color:var(--muted);font-size:14px;border-top:1px
 <section class="project">
 <div class="card">
 <h3>Analyst Week: Junior Data Analyst Simulation</h3>
+<p>How many customers do we really have — and which numbers can leadership trust?</p>
 <img src="analyst-week-certificate.png" alt="Dylan Moses's Analyst Week certificate from Analyst Hive" style="width:100%;height:auto;display:block;border:1px solid #26303f;border-radius:8px;margin:14px 0 4px">
 <p>Analyst Hive · Completed November 2026. Goldcomb Goods is a fictional company in a simulation — not employment. Performance review verdict: "Ready for week two."</p>
-<p>What I did: Over five days I worked a week of tickets as the junior analyst for Goldcomb Goods, a fictional e-commerce company. Each day brought a new question from a different stakeholder, and I had to figure out what the data actually said — not just run a query and hand back a number.</p>
-<p>Why it matters: The work caught a real data-quality problem and settled a disagreement between two departments, and it ended in a leadership briefing with clear recommendations.</p>
-<p>Tools / Data / Steps: Tools: SQL. Data: the company's orders, customers, and refunds data. Steps: define the question and the rules before counting; validate the data before trusting it; rebuild disputed numbers from raw data; present the findings as a short report with recommendations.</p>
-<h4>Key findings:</h4>
-<ol>
-<li>Defined what "active customer" meant before counting, excluding internal test accounts: 20,100 active customers.</li>
-<li>Caught a data quality problem: refunds looked spiked, but a system migration had logged refunds twice for the same orders, and the Drip-Free Glass Honey Dispenser was wrongly taking the blame.</li>
-<li>Reconciled two departments' conflicting September revenue numbers by rebuilding both from raw data: Sales reported $299,482 gross revenue before refunds, and Finance reported $258,721 net revenue after refunds — both were right; they measure different things.</li>
-<li>Briefed leadership with three findings: net revenue was $1.2m in May, up from $1.0m in April, with refunds at 2.1% of gross revenue; the Drip-Free Glass Honey Dispenser costs $30,000 a month, with 47% of its September revenue refunded — recommendation: fix the leaking lid; and revenue was shifting from honey to non-honey — honey fell from $1.1m in January to $0.5m in September while non-honey grew from $0.2m to $2.9m, and September net revenue was 84% non-honey.</li>
-</ol>
-<p>Skills: SQL, data cleaning, data validation, stakeholder communication.</p>
-<p><a href="https://tools.analysthive.io/analyst-week/c/6jxmrhu4ml">Analyst Week certificate — Credential ID 6JXMRHU4ML, issued by Analyst Hive.</a></p>
-<h4>Work samples:</h4>
+<h4>Business task</h4>
+<p>Dana, the Analytics Manager at Goldcomb Goods, handed me a week of tickets as the junior analyst. Each day brought a new question from a different stakeholder, and my job was to figure out what the data actually said — not just run a query and hand back a number. The week ended in a short report for the leadership meeting.</p>
+<p><b>Assigned questions:</b> How many customers do we have? Which product is behind the September refund spike? Why do Sales and Finance report different September revenue? What should leadership take away from the month?</p>
+<h4>Data sources</h4>
+<p>The company's database: customers, products, orders, order items, refunds, and a metrics glossary. 49,478 customer records in total.</p>
+<h4>Cleaning and manipulation</h4>
+<ul>
+<li>Defined "active customer" before counting anything: a customer who placed an order in the last 12 months (October 2025–September 2026), excluding internal test accounts and cancelled orders. "Active" wasn't defined anywhere, not even in the metrics glossary, so I asked Dana for the definition instead of guessing.</li>
+<li>Checked the refunds before blaming a product: counted September refunds, then looked for duplicates — 55 orders had more than one refund logged in September. A system migration had logged refunds twice for the same orders.</li>
+<li>Rebuilt both revenue numbers from raw data instead of arguing about them: gross sales from order items (excluding cancelled orders), and net revenue by subtracting each September refund once, counting refunds by the date they were logged, the way Finance counts them.</li>
+<li>Kept the raw tables untouched and did the deduping inside the queries (SELECT DISTINCT order_id, amount).</li>
+</ul>
+<h4>Analysis summary</h4>
+<p><b>Day 1–2: How many customers? First count, then the real count</b></p>
+<p>Dana's first question was the one leadership asks all the time: how many customers do we have? My first count was 49,478 — every row in the customers table. Dana came back the next morning: that was way higher than she expected. She meant active customers — people who actually shop with us — and "active" wasn't defined anywhere.</p>
+<p>I asked her how she defines it instead of guessing: ordered in the last 12 months, not a test account, order not cancelled. Counting distinct customers on those rules gave 20,100 active customers — less than half the raw count. That number went into Monday's deck.</p>
 <figure class="thumb"><img src="analyst-week-day1.png" alt="Analyst Week Day 1 work sample"><figcaption>Day 1 — First ticket: how many customers? First count, 49,478 (later corrected).</figcaption></figure>
 <figure class="thumb"><img src="analyst-week-day2.png" alt="Analyst Week Day 2 work sample"><figcaption>Day 2 — The real customer count: 20,100 active customers.</figcaption></figure>
+<p><b>Day 3: The refund spike — 221 refunds, 55 of them logged twice</b></p>
+<p>Priya flagged that refunds spiked in September 2026 and wanted to know which product was behind it before the finance review. Before blaming a product, Dana had me check the data: 221 refunds were logged in September, but 55 orders had more than one refund logged. A system migration had logged refunds twice for the same orders, and the Drip-Free Glass Honey Dispenser was wrongly taking the blame for the spike.</p>
 <figure class="thumb"><img src="analyst-week-day3.png" alt="Analyst Week Day 3 work sample"><figcaption>Day 3 — The refund spike: 221 refunds in September, 55 orders refunded twice.</figcaption></figure>
+<p><b>Day 4: Reconciling Sales and Finance — three numbers, all three right</b></p>
+<p>Sales reported $299,482 gross revenue for September. Priya's rebuild from the order items came to $266,789. Finance reported $258,721 net. I rebuilt both from the raw data: gross sales from order items excluding cancelled orders, then September's refunds subtracted with each refund counted once, counted by the date the refund was logged. The $40,761 gap between Sales' gross and Finance's net is real, not a reporting error — it's cancelled orders, the Eastern-time month cut, and refunds. The board number should stay Priya's net revenue, since it's the money actually kept.</p>
 <figure class="thumb"><img src="analyst-week-day4.png" alt="Analyst Week Day 4 work sample"><figcaption>Day 4 — Reconciling Sales and Finance: $299,482 vs $266,789 vs $258,721 net.</figcaption></figure>
+<p><b>Day 5: The leadership briefing — monthly net revenue, June–September</b></p>
+<p>The week's work ended in a short report for the leadership meeting: monthly net revenue, June–September 2026, with the month-over-month change. Net revenue rose every month: June $231,975, July $233,809 (+$1,834), August $244,489 (+$10,680), September $258,721 (+$14,232). The briefing led with the numbers and what to do about them, not the SQL.</p>
+<p>The faulty product behind the refund problem was the Drip-Free Glass Honey Dispenser — it costs $30,000 a month, with 47% of its September revenue refunded, and the fix is the leaking lid. The Small Glass Honey Pot has the same problem on a smaller scale: $8,600 a month, a 12.7% September refund rate, and a third of its cost coming from leaking lids.</p>
 <figure class="thumb"><img src="analyst-week-day5.png" alt="Analyst Week Day 5 work sample"><figcaption>Day 5 — First report: monthly net revenue, June–September 2026.</figcaption></figure>
+<h4>Key findings</h4>
+<ol>
+<li>Defining the question before counting changed the answer by more than half: 49,478 customer records, but only 20,100 active customers once test accounts, cancelled orders, and the 12-month window were applied.</li>
+<li>The September refund spike was a data problem, not (only) a product problem: 221 refunds logged, 55 orders refunded twice after a system migration — and the Drip-Free Glass Honey Dispenser was wrongly blamed. The real product problem was the leaking lid: the dispenser costs $30,000 a month with 47% of its September revenue refunded, and the Small Glass Honey Pot ($8,600 a month, 12.7% September refund rate) loses a third of its cost to leaking lids too.</li>
+<li>Sales and Finance were both right about September revenue: $299,482 gross vs $258,721 net — different measures, not a mistake. The $40,761 gap is cancelled orders, the Eastern-time month cut, and refunds. Rebuilding both from raw data settled it.</li>
+<li>Net revenue rose every month from June ($231,975) to September ($258,721) — up about 11.5% over the four months, with September's $14,232 gain the biggest monthly jump yet — and the refund problem traced back to duplicate logging plus faulty lids, not a product customers had turned against.</li>
+</ol>
+<h4>Top 3 recommendations</h4>
+<ol>
+<li><b>Fix the leaking lid on the Drip-Free Glass Honey Dispenser.</b> It costs $30,000 a month and nearly half its September revenue came back as refunds. That is the single biggest leak in the numbers.</li>
+<li><b>Fix the lids on the Small Glass Honey Pot too.</b> Same root cause — a third of its $8,600-a-month cost comes from leaking lids, and its September refund rate was 12.7%.</li>
+<li><b>Fix the refund logging so a migration can't double-log refunds again, and dedupe refunds in reporting until then.</b> The September spike was inflated by 55 double-logged orders; if the logging isn't fixed, the next spike will be just as misleading.</li>
+</ol>
+<p>Skills: SQL, data cleaning, data validation, stakeholder communication.</p>
+<p>Tools / Data / Steps: Tools: SQL. Data: Goldcomb Goods customers, products, orders, order items, and refunds. Steps: define the question and the rules before counting; validate the data before trusting it; rebuild disputed numbers from raw data; present the findings as a short report with recommendations.</p>
+<p><a href="https://tools.analysthive.io/analyst-week/c/6jxmrhu4ml">Analyst Week certificate — Credential ID 6JXMRHU4ML, issued by Analyst Hive.</a></p>
 </div>
 </section>
 </div>
